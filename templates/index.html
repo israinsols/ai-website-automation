@@ -24,7 +24,7 @@
   <body class="public-home {{ site_profile_class }}" style="--primary: {{ site_theme.primary }}; --primary-dark: {{ site_theme.primary }}; --bg: {{ site_theme.background }};">
     <header class="topbar" id="top">
       <div class="container nav">
-        <a class="brand" href="{{ url_for('home') }}">{% if site_logo_url %}<img class="brand-logo" src="{{ site_logo_url }}" alt="Urban Decor Styles">{% else %}{{ site_name }}{% endif %}</a>
+        <a class="brand" href="{{ url_for('home') }}">{% if site_logo_url %}<img class="brand-logo" src="{{ site_logo_url }}" alt="{{ site_logo_alt }}">{% else %}{{ site_name }}{% endif %}</a>
         <button class="site-menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-navigation">
           <span class="visually-hidden">Open navigation menu</span><span class="site-menu-icon" aria-hidden="true"></span>
         </button>
@@ -259,7 +259,7 @@
       <div class="container">
         <div class="home-footer-main">
           <div class="home-footer-brand">
-            {% if site_logo_url %}<a class="home-footer-logo" href="{{ url_for('home') }}" aria-label="Urban Decor Styles home"><img src="{{ site_logo_url }}" alt="Urban Decor Styles"></a>{% else %}<a class="home-footer-wordmark" href="{{ url_for('home') }}">{{ site_name }}<span>.</span></a>{% endif %}
+            {% if site_logo_url %}<a class="home-footer-logo" href="{{ url_for('home') }}" aria-label="{{ site_logo_alt }} home"><img src="{{ site_logo_url }}" alt="{{ site_logo_alt }}"></a>{% else %}<a class="home-footer-wordmark" href="{{ url_for('home') }}">{{ site_name }}<span>.</span></a>{% endif %}
             <p>{{ site_description }}</p>
             <a class="home-footer-cta" href="{{ url_for('public_blog') }}">{% if selected_niche == 'tech' %}Explore the signal{% else %}Find your next idea{% endif %}<span aria-hidden="true">↗</span></a>
           </div>

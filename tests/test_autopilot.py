@@ -173,8 +173,11 @@ class AutopilotTests(unittest.TestCase):
         response = client.get("/calendar?month=2026-99&day=not-a-date")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"October 2026", response.data)
-        self.assertIn(b"Wednesday, October 14, 2026", response.data)
+        expected_month = datetime.now().astimezone().strftime("%B %Y").encode("ascii")
+        self.assertIn(expected_month, response.data)
+        today = datetime.now().astimezone()
+        expected_selected_day = f"{today.strftime('%A, %B')} {today.day}, {today.year}"
+        self.assertIn(expected_selected_day.encode("ascii"), response.data)
 
     def test_due_scheduled_publications_publish_once_without_autopilot(self):
         now = datetime(2026, 10, 14, 18, 0, tzinfo=timezone(timedelta(hours=5)))
@@ -634,9 +637,14 @@ class AutopilotTests(unittest.TestCase):
         app.set_app_setting("autopilot_config", json.dumps({"enabled": True, "schedule_time": "09:00"}))
         fake_article = {
             "article_title": "Small Entryway Storage Ideas",
-            "meta_title": "Small Entryway Storage Ideas",
+            "meta_title": "Small Home Entryway Storage Solutions",
             "meta_description": "Helpful ways to organize a compact entryway.",
-            "article_html": "<h1>Small Entryway Storage Ideas</h1><p>Small entryway storage ideas help.</p>",
+            "article_html": (
+                "<h1>Small Entryway Storage Ideas</h1>"
+                "<h2>Plan the entryway</h2><p>" + ("small home entryway storage solutions help. " * 300) + "</p>"
+                "<h2>Choose useful pieces</h2><p>Practical storage pieces improve compact entryways.</p>"
+                "<h2>Keep the area organized</h2><p>Simple daily habits keep storage useful.</p>"
+            ),
         }
         sources = [
             {"title": "Source One", "url": "https://example.org/one", "content": "Supported details."},

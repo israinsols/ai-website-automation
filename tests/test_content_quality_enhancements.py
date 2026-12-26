@@ -5,6 +5,22 @@ import app
 
 
 class ContentQualityEnhancementsTests(unittest.TestCase):
+    def test_indexnow_key_file_only_serves_the_configured_key(self):
+        with patch.dict("os.environ", {"INDEXNOW_KEY": "ByteScopeIndexKey2026"}):
+            client = app.app.test_client()
+            matching = client.get("/ByteScopeIndexKey2026.txt")
+            wrong = client.get("/wrong-key.txt")
+        self.assertEqual(matching.status_code, 200)
+        self.assertEqual(matching.data.decode("utf-8"), "ByteScopeIndexKey2026")
+        self.assertEqual(wrong.status_code, 404)
+
+    def test_indexnow_notification_skips_when_local_settings_are_not_ready(self):
+        article = {"slug": "technology-guide"}
+        with patch.dict("os.environ", {"INDEXNOW_KEY": "", "PUBLIC_SITE_URL": ""}, clear=False):
+            result = app.notify_indexnow_for_article(article)
+        self.assertEqual(result["status"], "skipped")
+        self.assertIn("PUBLIC_SITE_URL", result["reason"])
+
     def test_article_quality_checks_report_structure_and_reference_coverage(self):
         article = {
             "keyword": "careful research",

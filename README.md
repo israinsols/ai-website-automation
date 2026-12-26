@@ -62,6 +62,14 @@ For each service, set `APP_ENV=production`, a unique random `FLASK_SECRET_KEY`, 
 
 The `Procfile` starts Gunicorn using Railway's assigned `PORT`. SQLite databases, uploaded article images, and keyword state must use the mounted volume; the app's `/uploads/...` route serves those persistent images. Keep one application instance per SQLite database.
 
+## Render deployment
+
+The repository includes `render.yaml` for two separate Web Services: `urban-nest-interiors` and `bytescope`. Each service uses its own Render persistent disk mounted at `/var/data`, so its SQLite database and uploads survive application deploys.
+
+Create the services from the Render Dashboard with **New > Blueprint**, select this GitHub repository, and apply `render.yaml`. Render will ask for required secret values such as `GROQ_API_KEY` and `PUBLIC_SITE_URL`. Set `PUBLIC_SITE_URL` to the service's final HTTPS domain after the first deployment. Set separate admin passwords and keep them private. Optional IndexNow and Search Console variables can be added after the public domains are verified.
+
+Do not set Render's `PORT` manually. Render provides it automatically. The blueprint does not copy or upload local SQLite databases; use the production databases as new installations, then migrate local articles through the application or a controlled database export only after reviewing the data.
+
 The public blog, article pages, sitemap, and RSS feed show published articles matching that profile's configured category across both configured profile databases. This lets a Tech article published from a workspace currently pointed at the Home Decor database appear on the Tech site, without exposing it on the Home Decor site. Site settings, custom pages, keyword queues, and subscribers remain separate per database.
 
 For the automatic feed-based writing flow, configure `GROQ_API_KEY` and set `RSS_FEED_URLS` in `.env`. The app can build a draft from recent feed items, ask Groq to write original copy, and store the feed source details with the draft. Review all facts and feed items before publication. The older manual-keyword generator does not rely on live search. Feed summaries are not proof of ranking or search volume.

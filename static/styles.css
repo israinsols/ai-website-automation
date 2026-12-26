@@ -1130,6 +1130,15 @@ h1 {
 .public-home.public-profile-tech .newsletter-box input[type="email"]:focus { outline-color: #5ee1f2; }
 .public-home.public-profile-tech .nav { gap: 14px; }
 .public-home.public-profile-tech .brand { font-size: 1.2rem; }
+.public-home.public-profile-tech .brand-logo,
+.public-blog.public-profile-tech .brand-logo {
+  width: auto;
+  height: 42px;
+  max-width: 210px;
+  max-height: 42px;
+  object-fit: contain;
+  object-position: left center;
+}
 .public-home.public-profile-tech nav { gap: 14px; }
 .public-home.public-profile-tech nav a { font-size: 0.82rem; }
 .public-home.public-profile-tech .public-footer,
@@ -1512,6 +1521,10 @@ h1 {
 
 .public-blog .blog-main > .text-link { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 4px; color: var(--primary); font-size: 0.77rem; font-weight: 700; }
 .public-blog .journal-masthead { margin-bottom: clamp(18px, 2.5vw, 28px); }
+.topic-pages { display: flex; flex-wrap: wrap; gap: 8px; margin: -10px 0 clamp(18px, 2.5vw, 28px); }
+.topic-pages a { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 7px 10px; border: 1px solid #dce1d8; border-radius: 999px; color: #455148; background: #fbfcf9; font-size: 0.74rem; font-weight: 700; text-decoration: none; }
+.topic-pages a span { color: #77847a; }
+.topic-pages a:hover { border-color: var(--primary); color: var(--primary); }
 .public-blog .journal-title-row { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: clamp(18px, 3vw, 34px) 0 0; }
 .public-blog .journal-title-row .eyebrow { margin: 0 0 8px; }
 .public-blog .journal-title-row h1 { margin: 0; color: var(--ink); font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.1; }
@@ -2191,4 +2204,182 @@ h1 {
   .article-share-button,
   .article-social-link,
   .article-save-button { transition: none; }
+}
+
+/* Modern public-site polish shared by both profiles */
+.public-home,
+.public-blog {
+  font-family: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.public-home .topbar,
+.public-blog .topbar {
+  min-height: 68px;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.public-home .nav,
+.public-blog .nav {
+  min-height: 68px;
+}
+
+.public-home .site-navigation a,
+.public-blog .site-navigation a {
+  position: relative;
+  border-radius: 999px;
+  padding: 9px 10px;
+  font-size: 0.82rem;
+  transition: color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.public-home .site-navigation a:hover,
+.public-blog .site-navigation a:hover {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  transform: translateY(-1px);
+}
+
+.public-home .hero {
+  border-bottom: 1px solid var(--public-line);
+}
+
+.public-home .hero-grid {
+  min-height: clamp(520px, 63vh, 680px);
+  align-items: center;
+}
+
+.public-home .hero h1,
+.public-home.public-profile-tech h1 {
+  max-width: 760px;
+  text-wrap: balance;
+}
+
+.public-home .lead {
+  max-width: 620px;
+  font-size: clamp(1.05rem, 1.25vw, 1.18rem);
+  line-height: 1.75;
+}
+
+.public-home .hero-card {
+  border: 1px solid var(--public-line);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--public-shadow);
+}
+
+.public-home .hero-image-wrap {
+  border-radius: 18px 18px 12px 12px;
+  overflow: hidden;
+}
+
+.public-home .hero-image,
+.public-home .visual-card img {
+  transition: transform 700ms cubic-bezier(.2,.75,.25,1);
+}
+
+.public-home .hero-card:hover .hero-image,
+.public-home .visual-card:hover img {
+  transform: scale(1.025);
+}
+
+.public-home .btn {
+  min-height: 52px;
+  border-radius: 12px;
+  box-shadow: none;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.public-home .btn-primary {
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.public-home .section-heading h2,
+.public-home .visual-showcase h2,
+.public-home .home-journal-heading h2,
+.public-home .cta-box h2 {
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.public-home .card,
+.public-home .price-card,
+.public-home .newsletter-box,
+.public-home .home-story-search,
+.public-home .home-topic-chip {
+  border-radius: 16px;
+}
+
+.public-home .card,
+.public-home .price-card {
+  border: 1px solid var(--public-line);
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.public-home .card:hover,
+.public-home .price-card:hover {
+  transform: translateY(-5px);
+}
+
+.public-home .visual-card,
+.public-home .home-journal-card,
+.public-blog .blog-feature-card,
+.public-blog .blog-card,
+.public-blog .related-post-grid > article {
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 16px 42px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.public-blog .journal-search {
+  border-radius: 14px;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.public-blog .topic-pages a {
+  border-radius: 10px;
+}
+
+.public-blog .blog-feature-card,
+.public-blog .blog-card,
+.public-blog .related-post-grid > article,
+.public-blog .article-magazine,
+.public-blog .editorial-review,
+.public-blog .public-sources,
+.public-blog .related-posts {
+  border: 1px solid var(--public-line);
+  border-radius: 18px;
+}
+
+.public-blog .article-magazine-content h2 {
+  scroll-margin-top: 110px;
+}
+
+@media (max-width: 900px) {
+  .public-home .hero-grid {
+    min-height: 0;
+  }
+
+  .public-home .site-navigation,
+  .public-blog .site-navigation {
+    gap: 6px;
+  }
+
+  .public-home .site-navigation a,
+  .public-blog .site-navigation a {
+    border-radius: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-home .hero-grid > div:first-child,
+  .public-home .visual-card img,
+  .public-home .hero-image,
+  .public-home .card,
+  .public-home .price-card {
+    animation: none !important;
+    transition: none !important;
+  }
 }

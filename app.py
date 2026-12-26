@@ -1241,7 +1241,9 @@ def publish_article_record(article, records, published_by, published_at=None):
     article["editorial_reviewed_at"] = article["published_at"]
     article["editorial_reviewed_by"] = published_by
     clear_scheduled_publication(article)
+    article["updated_at"] = publish_time.isoformat(timespec="minutes")
     save_article(article)
+    notify_indexnow_for_article(article)
     sent, failed = send_published_article_newsletter(article)
     client_email_sent = None
     if article.get("client_id"):
@@ -1590,6 +1592,24 @@ def run_autopilot_once():
             item.get("keyword", "").strip() for item in records if item.get("keyword", "").strip()
         ]))
         idea = discover_researched_keyword(niche, existing_keywords)
+        if len(idea["keyword"]) > 50:
+            safer_keyword = next(
+                (
+                    keyword
+                    for keyword in seed_keywords(niche)
+                    if isinstance(keyword, str) and len(keyword.strip()) <= 50
+                    and keyword.strip().casefold() not in {item.casefold() for item in existing_keywords}
+                ),
+                None,
+            )
+            if not safer_keyword:
+                raise RuntimeError("Autopilot stopped: no short, unused keyword was available for a safe SEO title.")
+            idea = {
+                "keyword": safer_keyword,
+                "search_intent": "informational",
+                "topic_cluster": topic_cluster_for_keyword(niche, safer_keyword) or "Core topics",
+                "rationale": "Selected a shorter keyword to preserve the 60-character SEO title limit.",
+            }
         sources = research_web_sources(idea["keyword"])
         client = Groq(api_key=groq_key, timeout=90, max_retries=2)
         article = engine.generate_article(client, idea["keyword"], niche, research_sources=sources or None)
@@ -1609,9 +1629,24 @@ def run_autopilot_once():
             "source": "Free local autopilot" if not sources else "Daily web-researched autopilot",
             **article,
         }
+        record["updated_at"] = now.isoformat(timespec="minutes")
         record["slug"] = article_slug(record["article_title"], records)
+        seo_checks = article_seo_checks(record)
+        if (
+            seo_checks["word_count"] < 900
+            or not seo_checks["title_ok"]
+            or not seo_checks["description_ok"]
+            or not seo_checks["keyword_in_title"]
+            or not seo_checks["keyword_in_intro"]
+            or not seo_checks["headings_ok"]
+        ):
+            raise RuntimeError(
+                "Autopilot stopped: generated article did not pass the publishing quality gate "
+                "(900 words, SEO title and description, keyword placement, and 3 H2 sections required)."
+            )
         save_article(record)
         finish_autopilot_run(now, published=True)
+        notify_indexnow_for_article(record)
         return {"status": "published", "article_id": record["id"], "keyword": idea["keyword"], "slug": record["slug"]}
     except Exception:
         finish_autopilot_run(now)
@@ -2244,8 +2279,9 @@ def workspace_context():
         "site_logo_url": (
             url_for("static", filename="urban-decor-styles-logo.png")
             if niche == "home-decor"
-            else ""
+            else url_for("static", filename="bytescope-logo.png")
         ),
+        "site_logo_alt": "Urban Decor Styles" if niche == "home-decor" else "ByteScope",
         "site_description": settings["site_description"],
         "site_tagline": settings["site_tagline"],
         "site_eyebrow": settings["site_eyebrow"],
@@ -2284,6 +2320,7 @@ def canonical_url(endpoint, **values):
     route_map = {
         "home": "/",
         "public_blog": "/blog",
+        "topic_page": f"/topics/{values.get('topic_slug', '')}",
         "about_page": "/about",
         "contact_page": "/contact",
         "privacy_page": "/privacy",
@@ -2316,6 +2353,32 @@ def article_canonical_url(article, slug=None):
     if uses_external_canonical(article):
         return article["original_url"].strip()
     return canonical_url("public_article", slug=slug or article.get("slug", ""))
+
+
+def notify_indexnow_for_article(article):
+    key = os.getenv("INDEXNOW_KEY", "").strip()
+    public_url = os.getenv("PUBLIC_SITE_URL", "").strip().rstrip("/")
+    slug = article.get("slug", "").strip()
+    if not key or not public_url or not slug:
+        return {"status": "skipped", "reason": "IndexNow requires INDEXNOW_KEY and PUBLIC_SITE_URL"}
+    if not re.fullmatch(r"[A-Za-z0-9-]{8,128}", key):
+        app.logger.warning("IndexNow key has an invalid format; URL notification was skipped.")
+        return {"status": "skipped", "reason": "invalid key format"}
+    article_url = article_canonical_url(article, slug=slug)
+    key_location = os.getenv("INDEXNOW_KEY_LOCATION", "").strip() or f"{public_url}/{key}.txt"
+    payload = {
+        "host": urlparse(article_url).netloc,
+        "key": key,
+        "keyLocation": key_location,
+        "urlList": [article_url],
+    }
+    try:
+        response = requests.post("https://api.indexnow.org/indexnow", json=payload, timeout=20)
+        response.raise_for_status()
+        return {"status": "sent", "url": article_url}
+    except requests.RequestException as exc:
+        app.logger.warning("IndexNow notification failed for %s: %s", article_url, exc)
+        return {"status": "failed", "url": article_url}
 
 
 def build_article_schema(article, canonical):
@@ -4289,6 +4352,61 @@ def public_blog():
         popular_articles=popular_articles,
         canonical=canonical,
         schema=schema,
+        topic_pages=published_topic_pages(),
+    )
+
+
+def topic_slug(topic_name):
+    return re.sub(r"[^a-z0-9]+", "-", normalize_topic_text(topic_name)).strip("-") or "topics"
+
+
+def published_topic_pages():
+    pages = {}
+    for article in articles_for_site_profile():
+        if article.get("status") != "Published" or not article.get("slug"):
+            continue
+        topic = article.get("topic_cluster") or topic_cluster_for_keyword(
+            article.get("niche", ""), article.get("keyword", "")
+        ) or "Core topics"
+        slug = topic_slug(topic)
+        page = pages.setdefault(slug, {"name": topic, "slug": slug, "articles": []})
+        page["articles"].append(article)
+    return sorted(pages.values(), key=lambda page: page["name"].casefold())
+
+
+@app.route("/topics/<topic_slug>")
+def topic_page(topic_slug):
+    page = next(
+        (item for item in published_topic_pages() if item["slug"] == topic_slug),
+        None,
+    )
+    if page is None:
+        abort(404)
+    articles = sorted(
+        page["articles"],
+        key=lambda item: item.get("published_at", item.get("created_at", "")),
+        reverse=True,
+    )
+    for index, article in enumerate(articles):
+        article["topic_cluster"] = page["name"]
+        article["cover_image_url"] = article_cover_image(article, index)
+        article["reading_time_minutes"] = article_reading_minutes(article)
+    canonical = canonical_url("topic_page", topic_slug=topic_slug)
+    site_settings = load_site_settings()
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": f"{page['name']} | {site_settings['site_name']}",
+        "url": canonical,
+        "description": f"Read practical {page['name'].lower()} articles from {site_settings['site_name']}.",
+    }
+    return render_template(
+        "blog.html",
+        articles=articles,
+        popular_articles=[],
+        canonical=canonical,
+        schema=schema,
+        topic_name=page["name"],
     )
 
 
@@ -4414,6 +4532,14 @@ def robots_txt():
     return Response(content, content_type="text/plain; charset=utf-8")
 
 
+@app.route("/<key>.txt")
+def indexnow_key_file(key):
+    configured_key = os.getenv("INDEXNOW_KEY", "").strip()
+    if not configured_key or not hmac.compare_digest(key, configured_key):
+        abort(404)
+    return Response(configured_key, content_type="text/plain; charset=utf-8")
+
+
 @app.route("/sitemap.xml")
 def sitemap_xml():
     namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -4428,6 +4554,11 @@ def sitemap_xml():
         (canonical_url("privacy_page"), None),
         (canonical_url("editorial_policy_page"), None),
     ]
+    urls.extend(
+        (canonical_url("topic_page", topic_slug=page["slug"]), None)
+        for page in published_topic_pages()
+        if len(page["articles"]) >= 1
+    )
     urls.extend(
         (
             canonical_url("public_site_page", slug=item["slug"]),

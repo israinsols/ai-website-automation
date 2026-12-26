@@ -1,0 +1,116 @@
+services:
+  - type: web
+    name: urban-nest-interiors
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
+    healthCheckPath: /robots.txt
+    disk:
+      name: urban-nest-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: ENV_FILE
+        value: .env
+      - key: DATABASE_PATH
+        value: /var/data/site.sqlite3
+      - key: UPLOADS_PATH
+        value: /var/data/uploads
+      - key: KEYWORD_STATE_PATH
+        value: /var/data/used_keywords.json
+      - key: PENDING_ARTICLE_PATH
+        value: /var/data/pending_wordpress_article.json
+      - key: PORT
+        sync: false
+      - key: SITE_NICHE
+        value: home-decor
+      - key: SITE_NAME
+        value: Urban Nest Interiors
+      - key: PUBLIC_SITE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: INDEXNOW_KEY
+        sync: false
+      - key: INDEXNOW_KEY_LOCATION
+        sync: false
+      - key: GOOGLE_SEARCH_CONSOLE_PROPERTY
+        sync: false
+      - key: GOOGLE_SEARCH_CONSOLE_CREDENTIALS_JSON
+        sync: false
+      - key: RSS_FEED_URLS
+        value: https://www.homedit.com/feed/,https://www.apartmenttherapy.com/feed
+
+  - type: web
+    name: bytescope
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
+    healthCheckPath: /robots.txt
+    disk:
+      name: bytescope-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: ENV_FILE
+        value: .env.tech
+      - key: DATABASE_PATH
+        value: /var/data/tech.sqlite3
+      - key: UPLOADS_PATH
+        value: /var/data/uploads
+      - key: KEYWORD_STATE_PATH
+        value: /var/data/tech_used_keywords.json
+      - key: PENDING_ARTICLE_PATH
+        value: /var/data/tech_pending_wordpress_article.json
+      - key: PORT
+        sync: false
+      - key: SITE_NICHE
+        value: tech
+      - key: SITE_NAME
+        value: ByteScope
+      - key: SITE_DESCRIPTION
+        value: Explore practical technology, software, devices, and digital ideas for smarter everyday decisions.
+      - key: SITE_TAGLINE
+        value: Explore Beyond Technology.
+      - key: SITE_EYEBROW
+        value: THE BYTESCOPE JOURNAL
+      - key: PUBLIC_SITE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: INDEXNOW_KEY
+        sync: false
+      - key: INDEXNOW_KEY_LOCATION
+        sync: false
+      - key: GOOGLE_SEARCH_CONSOLE_PROPERTY
+        sync: false
+      - key: GOOGLE_SEARCH_CONSOLE_CREDENTIALS_JSON
+        sync: false
+      - key: RSS_FEED_URLS
+        value: https://techcrunch.com/feed/,https://feeds.arstechnica.com/arstechnica/index,https://www.theverge.com/rss/index.xml
