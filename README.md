@@ -64,11 +64,11 @@ The `Procfile` starts Gunicorn using Railway's assigned `PORT`. SQLite databases
 
 ## Render deployment
 
-The repository includes `render.yaml` for two separate Web Services: `urban-nest-interiors` and `bytescope`. Each service uses its own Render persistent disk mounted at `/var/data`, so its SQLite database and uploads survive application deploys.
+The repository includes `render.yaml` for two separate free Web Services: `urban-nest-interiors` and `bytescope`.
 
 Create the services from the Render Dashboard with **New > Blueprint**, select this GitHub repository, and apply `render.yaml`. Render will ask for required secret values such as `GROQ_API_KEY` and `PUBLIC_SITE_URL`. Set `PUBLIC_SITE_URL` to the service's final HTTPS domain after the first deployment. Set separate admin passwords and keep them private. Optional IndexNow and Search Console variables can be added after the public domains are verified.
 
-Do not set Render's `PORT` manually. Render provides it automatically. The blueprint does not copy or upload local SQLite databases; use the production databases as new installations, then migrate local articles through the application or a controlled database export only after reviewing the data.
+Do not set Render's `PORT` manually. Render provides it automatically. Free Web Services do not include persistent disks, and their local SQLite database/uploads can be lost on deploy or server restart. For reliable production data, later upgrade to a paid Render service or configure external PostgreSQL/object storage. The blueprint does not copy or upload local SQLite databases; use the production databases as new installations.
 
 The public blog, article pages, sitemap, and RSS feed show published articles matching that profile's configured category across both configured profile databases. This lets a Tech article published from a workspace currently pointed at the Home Decor database appear on the Tech site, without exposing it on the Home Decor site. Site settings, custom pages, keyword queues, and subscribers remain separate per database.
 

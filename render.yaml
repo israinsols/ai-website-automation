@@ -2,27 +2,23 @@ services:
   - type: web
     name: urban-nest-interiors
     runtime: python
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
     healthCheckPath: /robots.txt
-    disk:
-      name: urban-nest-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: APP_ENV
         value: production
       - key: ENV_FILE
         value: .env
       - key: DATABASE_PATH
-        value: /var/data/site.sqlite3
+        value: /tmp/site.sqlite3
       - key: UPLOADS_PATH
-        value: /var/data/uploads
+        value: /tmp/uploads
       - key: KEYWORD_STATE_PATH
-        value: /var/data/used_keywords.json
+        value: /tmp/used_keywords.json
       - key: PENDING_ARTICLE_PATH
-        value: /var/data/pending_wordpress_article.json
+        value: /tmp/pending_wordpress_article.json
       - key: PORT
         sync: false
       - key: SITE_NICHE
@@ -57,27 +53,23 @@ services:
   - type: web
     name: bytescope
     runtime: python
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
     healthCheckPath: /robots.txt
-    disk:
-      name: bytescope-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: APP_ENV
         value: production
       - key: ENV_FILE
         value: .env.tech
       - key: DATABASE_PATH
-        value: /var/data/tech.sqlite3
+        value: /tmp/tech.sqlite3
       - key: UPLOADS_PATH
-        value: /var/data/uploads
+        value: /tmp/uploads
       - key: KEYWORD_STATE_PATH
-        value: /var/data/tech_used_keywords.json
+        value: /tmp/tech_used_keywords.json
       - key: PENDING_ARTICLE_PATH
-        value: /var/data/tech_pending_wordpress_article.json
+        value: /tmp/tech_pending_wordpress_article.json
       - key: PORT
         sync: false
       - key: SITE_NICHE
