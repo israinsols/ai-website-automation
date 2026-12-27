@@ -13,6 +13,7 @@
     <meta property="og:url" content="{{ canonical }}">
     {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}">{% endif %}
     <script type="application/ld+json">{{ schema | tojson }}</script>
+    <link rel="icon" type="image/svg+xml" href="{{ site_favicon_url }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   </head>
   <body class="public-blog {{ site_profile_class }}" style="--primary: {{ site_theme.primary }}; --primary-dark: {{ site_theme.primary }}; --bg: {{ site_theme.background }};">

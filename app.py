@@ -2328,6 +2328,10 @@ def workspace_context():
         "current_year": datetime.now().year,
         "site_profile_class": f"public-profile-{niche.replace('_', '-')}",
         "site_name": settings["site_name"],
+        "site_favicon_url": url_for(
+            "static",
+            filename="bytescope-favicon.svg" if niche == "tech" else "urban-decor-favicon.svg",
+        ),
         "site_logo_url": (
             url_for("static", filename="urban-decor-styles-logo.png")
             if niche == "home-decor"
