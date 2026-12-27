@@ -9,6 +9,16 @@ import app
 
 
 class SiteProfileTests(unittest.TestCase):
+    def test_production_canonical_falls_back_to_request_host_when_public_url_is_local(self):
+        with app.app.test_client() as client:
+            with patch.object(app, "APP_ENV", "production"), patch.dict("os.environ", {
+                "PUBLIC_SITE_URL": "http://127.0.0.1:5001",
+            }):
+                with client.application.test_request_context("/", base_url="https://bytescope.vercel.app"):
+                    canonical = app.canonical_url("home")
+
+        self.assertEqual(canonical, "https://bytescope.vercel.app/")
+
     def test_site_profile_flag_forces_tech_branding_in_production(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(app, "DATABASE_PATH", Path(directory) / "tech.sqlite3"):

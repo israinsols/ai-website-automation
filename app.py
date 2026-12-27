@@ -2389,6 +2389,12 @@ def canonical_url(endpoint, **values):
         except RuntimeError:
             path = route_map.get(endpoint, "/")
     base_url = os.getenv("PUBLIC_SITE_URL", "").strip().rstrip("/")
+    configured_host = urlparse(base_url).hostname if base_url else None
+    if APP_ENV == "production" and (not configured_host or configured_host in {"localhost", "127.0.0.1"}):
+        try:
+            base_url = f"{request.scheme}://{request.host}".rstrip("/")
+        except RuntimeError:
+            pass
     if base_url:
         return f"{base_url}{path}"
     try:
