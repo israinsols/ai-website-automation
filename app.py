@@ -41,14 +41,14 @@ ROOT = Path(__file__).resolve().parent
 KEYWORDS_PATH = ROOT / "keywords.json"
 ARTICLES_PATH = ROOT / "data" / "dashboard_articles.json"
 ENV_FILE = os.getenv("ENV_FILE", ".env").strip() or ".env"
-load_dotenv(ROOT / ENV_FILE, override=True)
+APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+load_dotenv(ROOT / ENV_FILE, override=APP_ENV != "production")
 DATABASE_SETTING = Path(os.getenv("DATABASE_PATH", "data/site.sqlite3"))
 DATABASE_PATH = DATABASE_SETTING if DATABASE_SETTING.is_absolute() else ROOT / DATABASE_SETTING
 UPLOADS_SETTING = Path(os.getenv("UPLOADS_PATH", "static/uploads"))
 UPLOADS_PATH = UPLOADS_SETTING if UPLOADS_SETTING.is_absolute() else ROOT / UPLOADS_SETTING
 
 app = Flask(__name__)
-APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "").strip()
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 FLASK_SECRET_KEY = os.getenv("FLASK_SECRET_KEY", "")

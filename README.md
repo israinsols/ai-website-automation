@@ -70,6 +70,31 @@ Create the services from the Render Dashboard with **New > Blueprint**, select t
 
 Do not set Render's `PORT` manually. Render provides it automatically. Free Web Services do not include persistent disks, and their local SQLite database/uploads can be lost on deploy or server restart. For reliable production data, later upgrade to a paid Render service or configure external PostgreSQL/object storage. The blueprint does not copy or upload local SQLite databases; use the production databases as new installations.
 
+## Vercel deployment
+
+The repository includes `vercel.json` and `api/index.py` for a serverless Flask entrypoint. Vercel can host one publication per project. For separate Urban Nest and ByteScope deployments, create two Vercel projects from this same GitHub repository.
+
+Set each project to:
+
+- Framework Preset: **Other**
+- Build Command: leave empty or use `pip install -r requirements.txt`
+- Output Directory: leave empty
+- Install Command: `pip install -r requirements.txt`
+
+Required environment variables for production:
+
+- `APP_ENV=production`
+- a random `FLASK_SECRET_KEY` of at least 32 characters
+- unique `ADMIN_USERNAME` and `ADMIN_PASSWORD` of at least 16 characters
+- `GROQ_API_KEY`
+- `PUBLIC_SITE_URL=https://the-vercel-domain`
+- `DATABASE_PATH=/tmp/site.sqlite3` for Urban Nest or `/tmp/tech.sqlite3` for ByteScope
+- `UPLOADS_PATH=/tmp/uploads` or `/tmp/tech-uploads`
+- `SITE_NICHE=home-decor` or `SITE_NICHE=tech`
+- `SITE_NAME=Urban Nest Interiors` or `SITE_NAME=ByteScope`
+
+Vercel serverless instances have ephemeral local storage and do not guarantee SQLite or uploaded-file persistence. Use Vercel only for initial testing or pair the app with external PostgreSQL/object storage before public production use. Keep credentials in Vercel project environment variables, never in Git.
+
 The public blog, article pages, sitemap, and RSS feed show published articles matching that profile's configured category across both configured profile databases. This lets a Tech article published from a workspace currently pointed at the Home Decor database appear on the Tech site, without exposing it on the Home Decor site. Site settings, custom pages, keyword queues, and subscribers remain separate per database.
 
 For the automatic feed-based writing flow, configure `GROQ_API_KEY` and set `RSS_FEED_URLS` in `.env`. The app can build a draft from recent feed items, ask Groq to write original copy, and store the feed source details with the draft. Review all facts and feed items before publication. The older manual-keyword generator does not rely on live search. Feed summaries are not proof of ranking or search volume.

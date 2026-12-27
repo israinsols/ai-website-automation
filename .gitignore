@@ -15,3 +15,5 @@ data/tech_used_keywords.json
 data/tech_used_keywords.tmp
 data/tech_pending_wordpress_article.json
 data/tech_pending_wordpress_article.tmp
+.vercel/
+.vercel
