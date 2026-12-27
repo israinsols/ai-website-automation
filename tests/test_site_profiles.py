@@ -9,6 +9,24 @@ import app
 
 
 class SiteProfileTests(unittest.TestCase):
+    def test_site_profile_flag_forces_tech_branding_in_production(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(app, "DATABASE_PATH", Path(directory) / "tech.sqlite3"):
+                app.initialize_database()
+                app.set_app_setting("site_settings", json.dumps({
+                    "site_name": "Urban Nest Interiors",
+                    "category": "home-decor",
+                    "headline": "Build a useful home decor publication.",
+                }))
+                with patch.object(app, "APP_ENV", "production"), patch.dict("os.environ", {
+                    "SITE_PROFILE": "tech",
+                }):
+                    settings = app.load_site_settings()
+
+        self.assertEqual(settings["site_name"], "ByteScope")
+        self.assertEqual(settings["category"], "tech")
+        self.assertEqual(settings["headline"], "Technology that makes work flow.")
+
     def test_production_profile_environment_overrides_stale_database_branding(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(app, "DATABASE_PATH", Path(directory) / "tech.sqlite3"):

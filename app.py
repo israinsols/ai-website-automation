@@ -471,6 +471,21 @@ def article_cover_image(article, index=0):
 def load_site_settings():
     settings = dict(DEFAULT_SITE_SETTINGS)
     settings["navigation"] = [dict(item) for item in DEFAULT_SITE_SETTINGS["navigation"]]
+    forced_profile = os.getenv("SITE_PROFILE", "").strip().casefold()
+    if not forced_profile and os.getenv("BYTE_SCOPE_PROFILE", "").strip().casefold() in {"1", "true", "yes"}:
+        forced_profile = "tech"
+    if APP_ENV == "production" and forced_profile:
+        if forced_profile == "tech":
+            production_profile = {
+                "site_name": "ByteScope",
+                "site_description": "Explore practical technology, software, devices, and digital ideas for smarter everyday decisions.",
+                "site_tagline": "Explore Beyond Technology.",
+                "site_eyebrow": "THE BYTESCOPE JOURNAL",
+                "category": "tech",
+                "headline": "Technology that makes work flow.",
+            }
+            for key, value in production_profile.items():
+                settings[key] = value
     if APP_ENV == "production":
         production_profile = {
             "site_name": os.getenv("SITE_NAME", "").strip(),
@@ -545,6 +560,16 @@ def load_site_settings():
             settings["headline"] = "Technology that makes work flow."
         elif production_profile["category"].casefold() in {"home-decor", "home decor"}:
             settings["headline"] = "A more considered way to live."
+        forced_profile = os.getenv("SITE_PROFILE", "").strip().casefold()
+        if forced_profile == "tech" or os.getenv("BYTE_SCOPE_PROFILE", "").strip().casefold() in {"1", "true", "yes"}:
+            settings.update({
+                "site_name": "ByteScope",
+                "site_description": "Explore practical technology, software, devices, and digital ideas for smarter everyday decisions.",
+                "site_tagline": "Explore Beyond Technology.",
+                "site_eyebrow": "THE BYTESCOPE JOURNAL",
+                "category": "tech",
+                "headline": "Technology that makes work flow.",
+            })
     return settings
 
 
