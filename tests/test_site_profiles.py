@@ -9,6 +9,32 @@ import app
 
 
 class SiteProfileTests(unittest.TestCase):
+    def test_production_profile_environment_overrides_stale_database_branding(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(app, "DATABASE_PATH", Path(directory) / "tech.sqlite3"):
+                app.initialize_database()
+                app.set_app_setting("site_settings", json.dumps({
+                    "site_name": "Urban Nest Interiors",
+                    "site_description": "An old home decor description",
+                    "site_tagline": "Old tagline",
+                    "site_eyebrow": "OLD JOURNAL",
+                    "category": "home-decor",
+                    "headline": "Build a useful home decor publication.",
+                }))
+                with patch.object(app, "APP_ENV", "production"), patch.dict("os.environ", {
+                    "SITE_NAME": "ByteScope",
+                    "SITE_DESCRIPTION": "Explore practical technology.",
+                    "SITE_TAGLINE": "Explore Beyond Technology.",
+                    "SITE_EYEBROW": "THE BYTESCOPE JOURNAL",
+                    "SITE_NICHE": "tech",
+                }):
+                    settings = app.load_site_settings()
+
+        self.assertEqual(settings["site_name"], "ByteScope")
+        self.assertEqual(settings["category"], "tech")
+        self.assertEqual(settings["headline"], "Technology that makes work flow.")
+        self.assertEqual(settings["site_eyebrow"], "THE BYTESCOPE JOURNAL")
+
     def test_site_overview_summarizes_configured_profiles_without_exposing_paths(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

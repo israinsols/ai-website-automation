@@ -471,6 +471,18 @@ def article_cover_image(article, index=0):
 def load_site_settings():
     settings = dict(DEFAULT_SITE_SETTINGS)
     settings["navigation"] = [dict(item) for item in DEFAULT_SITE_SETTINGS["navigation"]]
+    if APP_ENV == "production":
+        production_profile = {
+            "site_name": os.getenv("SITE_NAME", "").strip(),
+            "site_description": os.getenv("SITE_DESCRIPTION", "").strip(),
+            "site_tagline": os.getenv("SITE_TAGLINE", "").strip(),
+            "site_eyebrow": os.getenv("SITE_EYEBROW", "").strip(),
+            "category": os.getenv("SITE_NICHE", "").strip(),
+            "headline": os.getenv("SITE_HEADLINE", "").strip(),
+        }
+        for key, value in production_profile.items():
+            if value:
+                settings[key] = value
     try:
         stored = json.loads(get_app_setting("site_settings", "{}"))
     except json.JSONDecodeError:
@@ -518,6 +530,21 @@ def load_site_settings():
             len(settings["navigation"]),
         )
         settings["navigation"].insert(contact_index, {"label": "Blogs", "url": "/blog"})
+    if APP_ENV == "production":
+        production_profile = {
+            "site_name": os.getenv("SITE_NAME", "").strip(),
+            "site_description": os.getenv("SITE_DESCRIPTION", "").strip(),
+            "site_tagline": os.getenv("SITE_TAGLINE", "").strip(),
+            "site_eyebrow": os.getenv("SITE_EYEBROW", "").strip(),
+            "category": os.getenv("SITE_NICHE", "").strip(),
+        }
+        for key, value in production_profile.items():
+            if value:
+                settings[key] = value
+        if production_profile["category"].casefold() == "tech":
+            settings["headline"] = "Technology that makes work flow."
+        elif production_profile["category"].casefold() in {"home-decor", "home decor"}:
+            settings["headline"] = "A more considered way to live."
     return settings
 
 
